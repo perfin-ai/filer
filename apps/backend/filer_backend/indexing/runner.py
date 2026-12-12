@@ -138,7 +138,8 @@ def run_index(root: Path, job_id: str) -> dict:
             if (
                 existing is not None
                 and existing.size_bytes == size
-                and existing.modified_at == mtime
+                # SQLite drops the timezone on read. File mtimes are stored in UTC.
+                and existing.modified_at.replace(tzinfo=timezone.utc) == mtime
             ):
                 skipped += 1
             else:
